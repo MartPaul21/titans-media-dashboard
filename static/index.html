@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campaign Observatory | Titans Media</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body>
+<main id="login" class="login-shell">
+<section class="login-art"><div class="brand"><span class="mark">T</span><div>TITANS MEDIA<small>Campaign Observatory</small></div></div><div class="art-copy"><div class="eyebrow">META ADS INTELLIGENCE</div><h1>Clarity across<br>every campaign.</h1><p>Monitor advertising performance across your portfolio from one place.</p><div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><small>READ-ONLY ANALYTICS WORKSPACE</small></section>
+<section class="login-form"><button id="loginTheme" class="secondary theme-button">☀ Light mode</button><form id="loginForm"><span class="mark">T</span><h2>Welcome back</h2><p class="muted">Sign in to your campaign dashboard.</p><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Sign in</button><p id="loginError" class="error" role="alert"></p></form></section>
+</main>
+<div id="workspace" hidden>
+<aside class="sidebar"><div class="brand"><span class="mark">T</span><div>TITANS MEDIA<small>Campaign Observatory</small></div></div>
+<div class="side-label">WORKSPACE</div>
+<nav id="navigation" aria-label="Dashboard"><a class="nav-link" href="#overview">▦ &nbsp; Overview</a><a class="nav-link" href="#performance">⌁ &nbsp; Performance</a><a class="nav-link" href="#campaigns">▤ &nbsp; Campaigns</a><a class="nav-link" href="#insights">✧ &nbsp; Insights</a><a class="nav-link" id="connectionsNav" href="#connections">⛓ &nbsp; Connections</a></nav>
+<div class="side-bottom"><div class="side-label">DATA SOURCE</div><div id="sideConnection" class="connection"><i></i><span>Not yet loaded</span></div><small id="sideTime">Awaiting report</small><button id="theme" class="secondary theme-button">☀ Light mode</button></div>
+</aside>
+<div class="main-shell"><header><div class="breadcrumb">Analytics <span>/</span> Campaign overview</div><div class="head-right"><span id="mode" class="pill"></span><span id="user"></span><button id="logout" class="secondary">Sign out</button></div></header>
+<main class="dash" id="overview">
+<div class="intro"><div><h1>Campaign analytics</h1><p class="muted">Performance monitoring across your advertising portfolio.</p></div><div class="actions"><button id="export" class="secondary" disabled>↓ Export CSV</button><button id="refresh" class="primary">↻ Refresh data</button></div></div>
+<div class="source-row"><div class="source-controls"><label for="sourceMode">Data source</label><select id="sourceMode"><option value="demo">Demo data</option><option value="live">Live Meta</option><option value="file">Excel / CSV Import</option></select></div><label id="activeConnectionLabel" hidden>Meta connection<select id="activeConnection"></select></label><div id="sourceNotice" class="notice"></div></div>
+<section id="fileImport" class="panel file-import" hidden>
+<div class="panel-head"><div><h2>Import daily campaign data</h2><p>One account and one currency per file. One row per campaign/day. XLSX or UTF-8 CSV, up to 5 MB / 5,000 rows. File data stays in this sign-in session only.</p></div><button id="fileTemplate" class="secondary" type="button">Download CSV template</button></div>
+<div id="importDataset" class="notice"></div>
+<div class="import-actions"><label>File<input id="importFile" type="file" accept=".xlsx,.csv"></label><button id="previewFile" class="secondary" type="button">Preview file</button><button id="removeFile" class="secondary" type="button" hidden>Remove imported data</button></div>
+<div id="importStatus" role="status" aria-live="polite"></div>
+<div id="importSheets" hidden><label>Worksheet<select id="importSheet"></select></label></div>
+<div id="importMapping" hidden>
+<h3>Preview (first 5 rows)</h3><div class="table-wrap"><table id="importPreview"></table></div>
+<h3>Column mapping</h3><p>Map required campaign/date columns and at least one metric. Confirm suggested mappings; extra fields are ignored.</p>
+<form id="importForm"><div id="mappingFields" class="import-grid"></div><div class="import-grid import-settings"><label>Imported account name<input id="importName" maxlength="80" value="Imported account" required></label><label>Currency (ISO code)<input id="importCurrency" maxlength="3" pattern="[A-Z]{3}" placeholder="EUR" required></label><label>Conversion action<input id="importConversion" value="purchase" maxlength="80" pattern="[A-Za-z0-9_.-]+" required></label><label>Text decimal format<select id="importDecimal"><option value="dot">Dot (123.45)</option><option value="comma">Comma (123,45)</option></select></label></div>
+<label class="import-confirm"><input id="importDaily" type="checkbox" required> I confirm this file contains daily campaign-level data for one account and currency, not period totals. No thousands separators in numeric text.</label><button class="primary" type="submit" id="commitFile">Validate & import</button></form></div></section>
+<section class="filters"><label>Business portfolio<select id="business"></select></label><label>Ad account<select id="account"></select></label><label>Campaign<select id="campaign"><option value="">All campaigns</option></select></label><label>From<input type="date" id="start"></label><label>To<input type="date" id="end"></label><button id="apply" class="secondary">Apply filters</button><label class="compare-toggle"><input type="checkbox" id="compare"> Compare previous period</label></section>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="content" hidden>
+<section id="validationNotice" class="validation-notice" role="status" aria-live="polite" hidden><strong>Data quality warning</strong><p>Some metrics are unavailable; affected totals and ratios are not replaced with zero.</p><ul id="validationDetails"></ul></section>
+<div class="section-head"><h2>Key metrics</h2><span id="period" class="muted"></span></div><div id="kpis" class="kpis"></div>
+<div class="charts" id="performance">
+<section class="panel"><div class="panel-head"><div><h2>Performance over time</h2><p>Daily totals · selected date range</p></div><select id="metric" aria-label="Chart metric"><option value="spend">Spend</option><option value="clicks">Clicks</option><option value="impressions">Impressions</option><option value="conversions">Conversions</option><option value="ctr">CTR</option><option value="cpc">CPC</option><option value="cpa">CPA</option></select></div><div id="legend" class="legend"></div><canvas id="trend" role="img" aria-label="Daily performance trend"></canvas><div id="chartDetail" class="chart-detail" aria-live="polite">Hover over the chart for daily values, or select a date below.</div><label class="day-control">Daily value<select id="dailyDate"></select></label></section>
+<section class="panel"><div class="panel-head"><div><h2>Campaign comparison</h2><p>Advertising spend by campaign</p></div></div><div id="comparison" class="comparison"></div></section>
+</div>
+<section class="panel" id="campaigns"><div class="panel-head"><div><h2>Campaign breakdown</h2><p id="tableNote"></p></div><span id="count" class="pill"></span></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Status</th><th>Spend</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>CPC</th><th>Conversions</th><th>CPA</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel insights-panel" id="insights"><div class="panel-head"><div><h2>Performance insights</h2><p>Rule-based observations · not AI predictions</p></div></div><div id="insightCards" class="insight-grid"></div></section>
+<footer>Read-only dashboard · <span id="updated"></span> · Missing metrics are displayed as —.</footer>
+</section>
+</main>
+<main id="connectionsPage" class="dash" hidden>
+<div class="intro"><div><h1>Connections</h1><p class="muted">Manage authorized Meta advertising accounts.</p></div><button id="newConnection" class="primary">＋ Add connection</button></div>
+<div class="notice connection-notice">Credentials are held in server memory for this sign-in session only. Sign out or restart to clear connections entered here. Access tokens are never returned to the browser. <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener noreferrer">Get a Meta token</a></div>
+<div id="connectionStatus" role="status" aria-live="polite"></div>
+<div class="connection-layout">
+<section class="panel"><div class="panel-head"><div><h2>Meta connections</h2><p>Select the account to use for live reporting.</p></div></div><div id="connectionList" class="connection-list"></div></section>
+<section class="panel"><div class="panel-head"><div><h2 id="formTitle">Add Meta connection</h2><p>Facebook & Instagram Marketing API</p></div><span class="pill">Read-only</span></div>
+<form id="connectionForm" class="connection-form" autocomplete="off">
+<label>Connection name<input id="connectionName" required maxlength="80" placeholder="e.g. Client A"></label>
+<label>Access token<span class="token-row"><input id="connectionToken" type="password" maxlength="8192" required autocomplete="off" spellcheck="false" placeholder="Paste your Meta access token"><button type="button" class="secondary" id="toggleToken">Show</button></span></label>
+<div class="connection-fields"><label>API version<input id="connectionVersion" value="v27.0" required pattern="v[0-9]{1,3}\.[0-9]{1,2}" placeholder="v27.0"></label><label>Conversion action<input id="connectionConversion" value="purchase" required maxlength="80" placeholder="purchase"></label></div>
+<div class="actions"><button type="button" id="testConnection" class="secondary">Test connection</button><button type="submit" id="saveConnection" class="primary">Save & connect</button></div>
+</form>
+<div id="connectionResult" hidden class="connection-result"></div>
+</section>
+</div>
+<section class="panel connection-help"><h2>How to connect</h2><ol><li>Generate a user access token for your authorized Meta app.</li><li>Include ads_read and business_management permissions.</li><li>Enter the token, test the connection, then save it.</li><li>Select the connection and return to Overview in Live Meta mode.</li></ol><p>Token expiration is shown when Meta permits token introspection. If unavailable, check token details in Graph API Explorer. Disconnecting here does not revoke a token at Meta.</p></section>
+</main></div></div></body></html>

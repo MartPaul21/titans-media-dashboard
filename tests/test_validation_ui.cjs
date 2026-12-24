@@ -1,0 +1,12 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const dir=path.join(__dirname,'../static'),source=fs.readFileSync(path.join(dir,'app.js'),'utf8');
+const list={children:[],replaceChildren(){this.children=[]},append(item){this.children.push(item)}};
+const notice={hidden:true};
+const context=vm.createContext({report:{},$:(id)=>id==='validationDetails'?list:notice,element:(tag,cls,text)=>({tag,text})});
+vm.runInContext(source.slice(source.indexOf('function renderValidation(){'),source.indexOf('\nfunction render(){')),context);
+context.report={mode:'demo',currency:'EUR',validation_warnings:[]};context.renderValidation();assert.equal(notice.hidden,true);
+context.report={mode:'live',currency:'EUR',validation_warnings:[{field:'spend',reason:'invalid',count:2}],previous:{validation_warnings:[{field:'conversions',reason:'action_not_reported',count:1}]}};context.renderValidation();assert.equal(notice.hidden,false);assert.equal(list.children.length,2);assert.match(list.children[0].text,/Selected period: Spend.*2 observations/);assert.match(list.children[1].text,/Previous period: Conversions.*1 observation/);
+context.report={mode:'live',currency:'',validation_warnings:[]};context.renderValidation();assert.equal(list.children.length,1);assert.match(list.children[0].text,/currency is unavailable/);
+context.report={mode:'demo',currency:'EUR'};context.renderValidation();assert.equal(notice.hidden,true);assert.equal(list.children.length,0);
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');assert.match(html,/id="validationNotice"/);assert.match(html,/id="validationDetails"/);
+console.log('Data quality UI checks passed (current/prior warning, currency, reset and clean demo).');
